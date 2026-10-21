@@ -6,33 +6,26 @@ This extension modifies and extends existing touchpad gestures on GNOME using Wa
 
 Touchpad Gestures Manager is a fork of [Touchpad Gesture Customization](https://github.com/HieuTNg/touchpad-gesture-customization) by Hieu Trung Nguyen, which is itself a fork of [gnome-gesture-improvements](https://github.com/harshadgavali/gnome-gesture-improvements). All credit for the original work goes to their authors.
 
-**Note**:
-- ```main``` branch contains latest changes which may not work on older version of GNOME, please choose the correct branch if install from source.
-- To view the extension's settings window, user need to install ```extensions``` app.
-- I have removed the support for X11 since I only use Wayland, but this can be added again in the future if needed and if someone is willing to support this.
-- There is a bug in GNOME 49 which break the extension, you have to upgrade to GNOME 49.3 or compile it from source for the extension to work again.
+**Note**: this is a personal fork for GNOME 48 (Wayland only), written in plain JavaScript — no build step.
 
 ## Installation
 
-### Manually
-
-**Note**: Please choose correct branch for your corresponding version of GNOME first. 
-
-1. Install extension
+1. Install
 
 ```
-git clone -b 48 https://github.com/vidalwannabe/touchpad-gestures-manager.git
+git clone https://github.com/vidalwannabe/touchpad-gestures-manager.git
 cd touchpad-gestures-manager
-npm install
-npm run update
+make install
 ```
 
 2. Log out and log in
-3. Enable extension via extensions app or via command line
+3. Enable the extension via the Extensions app or the command line
 
 ```
 gnome-extensions enable touchpad-gestures-manager@vidalwannabe.github.io
 ```
+
+After editing files in `extension/`, run `make install` again and log out/in.
 
 ## Gestures
 
