@@ -50,6 +50,7 @@ After editing files in `extension/`, run `make install` again and log out/in.
 | Open/Close Tab/Document | Open/Close a tab in application that uses tabs  | 3/4     |
 | Show Notification List  | Show GNOME notification                         | 3/4     |
 | Volume Control          | Increase/decrease system volume                 | 3/4     |
+| Media Control           | Pinch out to play, pinch in to pause media      | 3/4     |
 
 | Application Gestures Actions (\*) | Description                                      |
 | :-------------------------------- | :----------------------------------------------- |

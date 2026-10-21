@@ -15,6 +15,7 @@ import { VolumeControlGestureExtension } from './src/volumeControl.js';
 import { BrightnessControlGestureExtension } from './src/brightnessControl.js';
 import { MediaControlGestureExtension } from './src/mediaControl.js';
 import { PinchVolumeControlExtension } from './src/pinchGestures/volumeControl.js';
+import { PinchMediaControlExtension } from './src/pinchGestures/mediaControl.js';
 
 export default class TouchpadGestureCustomization extends Extension {
 
@@ -165,6 +166,11 @@ export default class TouchpadGestureCustomization extends Extension {
         const pinchVolumeControlFingers = pinchToFingersMap.get(PinchGestureType.VOLUME_CONTROL);
         if (pinchVolumeControlFingers?.length)
             this._extensions.push(new PinchVolumeControlExtension(pinchVolumeControlFingers));
+
+        // pinch out to play, pinch in to pause
+        const pinchMediaControlFingers = pinchToFingersMap.get(PinchGestureType.MEDIA_CONTROL);
+        if (pinchMediaControlFingers?.length)
+            this._extensions.push(new PinchMediaControlExtension(pinchMediaControlFingers));
 
         // TODO: consider having an option for 'hold and swipe gestures' that can either
         // be set to window tiling or app gesture (need to fix how to activate window tiling with

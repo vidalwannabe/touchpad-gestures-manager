@@ -7,6 +7,7 @@ export var PinchGestureType;
     PinchGestureType[PinchGestureType["OPEN_CLOSE_DOCUMENT"] = 3] = "OPEN_CLOSE_DOCUMENT";
     PinchGestureType[PinchGestureType["SHOW_NOTIFICATION_LIST"] = 4] = "SHOW_NOTIFICATION_LIST";
     PinchGestureType[PinchGestureType["VOLUME_CONTROL"] = 5] = "VOLUME_CONTROL";
+    PinchGestureType[PinchGestureType["MEDIA_CONTROL"] = 6] = "MEDIA_CONTROL";
 })(PinchGestureType || (PinchGestureType = {}));
 
 export var VerticalSwipeGestureType;
