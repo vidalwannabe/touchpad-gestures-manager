@@ -1,18 +1,13 @@
-
 {
-    "name": "Touchpad Gesture Customization",
-    "description": "An extension which enable touchpad gestures customization in GNOME using Wayland. For full list of supported features please visit https://github.com/HieuTNg/touchpad-gesture-customization",
-    "uuid": "touchpad-gesture-customization@coooolapps.com",
-    "url": "https://github.com/HieuTNg/touchpad-gesture-customization",
-    "settings-schema": "org.gnome.shell.extensions.touchpad-gesture-customization",
+    "name": "Touchpad Gestures Manager",
+    "description": "Customize touchpad gestures in GNOME on Wayland. Fork of Touchpad Gesture Customization by Hieu Trung Nguyen. For the full list of supported features visit https://github.com/vidalwannabe/touchpad-gestures-manager",
+    "uuid": "touchpad-gestures-manager@vidalwannabe.github.io",
+    "url": "https://github.com/vidalwannabe/touchpad-gestures-manager",
+    "settings-schema": "org.gnome.shell.extensions.touchpad-gestures-manager",
     "shell-version": [
         "45",
         "46",
         "47",
-	    "48"
-    ],
-    "donations": {
-        "buymeacoffee": "hieutng",
-        "kofi": "hieutng"
-    }
+        "48"
+    ]
 }

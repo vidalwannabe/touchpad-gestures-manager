@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <schemalist>
-  <enum id='org.gnome.shell.extensions.touchpad-gesture-customization.pinch-gestures'>
+  <enum id='org.gnome.shell.extensions.touchpad-gestures-manager.pinch-gestures'>
     <value value='0' nick='NONE' />
     <value value='1' nick='SHOW_DESKTOP' />
     <value value='2' nick='CLOSE_WINDOW' />
@@ -8,16 +8,16 @@
     <value value='4' nick='SHOW_NOTIFICATION_LIST' />
     <value value='5' nick='VOLUME_CONTROL' />
   </enum>
-  <enum id='org.gnome.shell.extensions.touchpad-gesture-customization.overview-navigation-states'>
+  <enum id='org.gnome.shell.extensions.touchpad-gestures-manager.overview-navigation-states'>
     <value value='0' nick='CYCLIC' />
     <value value='1' nick='GNOME' />
     <value value='2' nick='WINDOW_PICKER_ONLY' />
   </enum>
-  <enum id='org.gnome.shell.extensions.touchpad-gesture-customization.workspace-switching-states'>
+  <enum id='org.gnome.shell.extensions.touchpad-gestures-manager.workspace-switching-states'>
     <value value='0' nick='DEFAULT' />
     <value value='1' nick='CYCLIC' />
   </enum>
-  <enum id='org.gnome.shell.extensions.touchpad-gesture-customization.vertical-swipe-gestures'>
+  <enum id='org.gnome.shell.extensions.touchpad-gestures-manager.vertical-swipe-gestures'>
     <value value='0' nick='NONE' />
     <value value='1' nick='OVERVIEW_NAVIGATION' />
     <value value='2' nick='WORKSPACE_SWITCHING' />
@@ -27,7 +27,7 @@
     <value value='6' nick='WINDOW_MANIPULATION' />
     <value value='7' nick='MEDIA_CONTROL' />
   </enum>
-  <enum id='org.gnome.shell.extensions.touchpad-gesture-customization.horizontal-swipe-gestures'>
+  <enum id='org.gnome.shell.extensions.touchpad-gestures-manager.horizontal-swipe-gestures'>
     <value value='0' nick='NONE' />
     <value value='1' nick='OVERVIEW_NAVIGATION' />
     <value value='2' nick='WORKSPACE_SWITCHING' />
@@ -36,7 +36,7 @@
     <value value='5' nick='BRIGHTNESS_CONTROL' />
     <value value='6' nick='MEDIA_CONTROL' />
   </enum>
-  <schema id="org.gnome.shell.extensions.touchpad-gesture-customization" path="/org/gnome/shell/extensions/touchpad-gesture-customization/">
+  <schema id="org.gnome.shell.extensions.touchpad-gestures-manager" path="/org/gnome/shell/extensions/touchpad-gestures-manager/">
     <!-- See also: https://docs.gtk.org/glib/gvariant-format-strings.html -->
     <key name="touchpad-speed-scale" type="d">
       <default>1.0</default>
@@ -98,35 +98,35 @@
       <default>false</default>
       <description>Enable vertical swipe for app gesture</description>
     </key>
-    <key name="pinch-3-finger-gesture" enum="org.gnome.shell.extensions.touchpad-gesture-customization.pinch-gestures">
+    <key name="pinch-3-finger-gesture" enum="org.gnome.shell.extensions.touchpad-gestures-manager.pinch-gestures">
       <default>'CLOSE_DOCUMENT'</default>
       <description>Gesture action for 3 finger pinch</description>
     </key>
-    <key name="pinch-4-finger-gesture" enum="org.gnome.shell.extensions.touchpad-gesture-customization.pinch-gestures">
+    <key name="pinch-4-finger-gesture" enum="org.gnome.shell.extensions.touchpad-gestures-manager.pinch-gestures">
       <default>'CLOSE_WINDOW'</default>
       <description>Gesture action for 4 finger pinch</description>
     </key>
-    <key name="vertical-swipe-3-fingers-gesture" enum="org.gnome.shell.extensions.touchpad-gesture-customization.vertical-swipe-gestures">
+    <key name="vertical-swipe-3-fingers-gesture" enum="org.gnome.shell.extensions.touchpad-gestures-manager.vertical-swipe-gestures">
       <default>'OVERVIEW_NAVIGATION'</default>
       <description>Gesture action for 3-fingers vertical swipe</description>
     </key>
-    <key name="horizontal-swipe-3-fingers-gesture" enum="org.gnome.shell.extensions.touchpad-gesture-customization.horizontal-swipe-gestures">
+    <key name="horizontal-swipe-3-fingers-gesture" enum="org.gnome.shell.extensions.touchpad-gestures-manager.horizontal-swipe-gestures">
       <default>'WINDOW_SWITCHING'</default>
       <description>Gesture action for 3-fingers horizontal swipe</description>
     </key>
-    <key name="vertical-swipe-4-fingers-gesture" enum="org.gnome.shell.extensions.touchpad-gesture-customization.vertical-swipe-gestures">
+    <key name="vertical-swipe-4-fingers-gesture" enum="org.gnome.shell.extensions.touchpad-gestures-manager.vertical-swipe-gestures">
       <default>'WINDOW_MANIPULATION'</default>
       <description>Gesture action for 4-fingers vertical swipe</description>
     </key>
-    <key name="horizontal-swipe-4-fingers-gesture" enum="org.gnome.shell.extensions.touchpad-gesture-customization.horizontal-swipe-gestures">
+    <key name="horizontal-swipe-4-fingers-gesture" enum="org.gnome.shell.extensions.touchpad-gestures-manager.horizontal-swipe-gestures">
       <default>'WORKSPACE_SWITCHING'</default>
       <description>Gesture action for 4-fingers horizontal swipe</description>
     </key>
-    <key name="overview-navigation-states" enum="org.gnome.shell.extensions.touchpad-gesture-customization.overview-navigation-states">
+    <key name="overview-navigation-states" enum="org.gnome.shell.extensions.touchpad-gestures-manager.overview-navigation-states">
       <default>'CYCLIC'</default>
       <description>Customization for overview and app-grid navigation mode</description>
     </key>
-    <key name="workspace-switching-states" enum="org.gnome.shell.extensions.touchpad-gesture-customization.workspace-switching-states">
+    <key name="workspace-switching-states" enum="org.gnome.shell.extensions.touchpad-gestures-manager.workspace-switching-states">
       <default>'DEFAULT'</default>
       <description>Customization for workspace switching mode</description>
     </key>

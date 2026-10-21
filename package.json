@@ -1,5 +1,5 @@
 {
-    "name": "touchpad-gesture-customization",
+    "name": "touchpad-gestures-manager",
     "version": "1.0.0",
     "description": "Enable touchpad gestures customization in GNOME using Wayland",
     "type": "module",
@@ -7,14 +7,14 @@
     "main": "extension.js",
     "repository": {
         "type": "git",
-        "url": "https://github.com/HieuTNg/touchpad-gesture-customization"
+        "url": "https://github.com/vidalwannabe/touchpad-gestures-manager"
     },
-    "author": "Hieu Trung Nguyen <hieutng@coooolapps.com> (https://coooolapps.com/)",
+    "author": "vidalwannabe (https://github.com/vidalwannabe)",
     "license": "LGPL-3.0-or-later",
     "bugs": {
-        "url": "https://github.com/HieuTNg/touchpad-gesture-customization/issues"
+        "url": "https://github.com/vidalwannabe/touchpad-gestures-manager/issues"
     },
-    "homepage": "https://github.com/HieuTNg/touchpad-gesture-customization",
+    "homepage": "https://github.com/vidalwannabe/touchpad-gestures-manager",
     "sideEffects": false,
     "scripts": {
         "clean-dev": "rm -rf build node_modules",
@@ -40,5 +40,8 @@
     "dependencies": {
         "@girs/gjs": "^4.0.0-beta.19",
         "@girs/gnome-shell": "^47.0.0"
-    }
+    },
+    "contributors": [
+        "Hieu Trung Nguyen <hieutng@coooolapps.com> (https://coooolapps.com/)"
+    ]
 }

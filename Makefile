@@ -1,5 +1,5 @@
-NAME=touchpad-gesture-customization
-DOMAIN=coooolapps.com
+NAME=touchpad-gestures-manager
+DOMAIN=vidalwannabe.github.io
 UUID=${NAME}@${DOMAIN}
 BUILDIR=build
 ZIPPATH=${BUILDIR}/${UUID}.zip

@@ -1,14 +1,14 @@
 # CONTRIBUTING.md
-Thank you for your interest in contributing to Touchpad Gesture Customization. This document explains how to report issues, propose changes, and submit patches so your contribution can be reviewed and merged quickly.
+Thank you for your interest in contributing to Touchpad Gestures Manager. This document explains how to report issues, propose changes, and submit patches so your contribution can be reviewed and merged quickly.
 
 ---
 
 ## Quick start
 1. Fork the repo and clone your fork:
    ```
-   git clone https://github.com/<your-username>/touchpad-gesture-customization.git
-   cd touchpad-gesture-customization
-   git remote add upstream https://github.com/HieuTNg/touchpad-gesture-customization.git
+   git clone https://github.com/<your-username>/touchpad-gestures-manager.git
+   cd touchpad-gestures-manager
+   git remote add upstream https://github.com/vidalwannabe/touchpad-gestures-manager.git
    ```
 2. Create a topic branch:
    ```

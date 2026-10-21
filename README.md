@@ -1,8 +1,10 @@
 <img src="logo.svg" alt="Logo" width="75 " height="75" align="right">
 
-# Touchpad Gesture Customization #
+# Touchpad Gestures Manager #
 
-This extension modifies and extends existing touchpad gestures on GNOME using Wayland. This project is a fork of [gnome-gesture-improvements](https://github.com/harshadgavali/gnome-gesture-improvements). Since the original project seems to be no longer maintained, I setup this project with the aim of taking over the development and maintenance of this wonderful extension that I relied on for daily use.
+This extension modifies and extends existing touchpad gestures on GNOME using Wayland.
+
+Touchpad Gestures Manager is a fork of [Touchpad Gesture Customization](https://github.com/HieuTNg/touchpad-gesture-customization) by Hieu Trung Nguyen, which is itself a fork of [gnome-gesture-improvements](https://github.com/harshadgavali/gnome-gesture-improvements). All credit for the original work goes to their authors.
 
 **Note**:
 - ```main``` branch contains latest changes which may not work on older version of GNOME, please choose the correct branch if install from source.
@@ -12,12 +14,6 @@ This extension modifies and extends existing touchpad gestures on GNOME using Wa
 
 ## Installation
 
-### From GNOME Extensions Website
-
-<a href="https://extensions.gnome.org/extension/7850/touchpad-gesture-customization/">
-<img src="https://github.com/andyholmes/gnome-shell-extensions-badge/raw/master/get-it-on-ego.svg" alt="Get it on EGO" width="200" />
-</a>
-
 ### Manually
 
 **Note**: Please choose correct branch for your corresponding version of GNOME first. 
@@ -25,8 +21,8 @@ This extension modifies and extends existing touchpad gestures on GNOME using Wa
 1. Install extension
 
 ```
-git clone https://github.com/HieuTNg/touchpad-gesture-customization.git
-cd touchpad-gesture-customization
+git clone -b 48 https://github.com/vidalwannabe/touchpad-gestures-manager.git
+cd touchpad-gestures-manager
 npm install
 npm run update
 ```
@@ -35,7 +31,7 @@ npm run update
 3. Enable extension via extensions app or via command line
 
 ```
-gnome-extensions enable touchpad-gesture-customization@coooolapps.com
+gnome-extensions enable touchpad-gestures-manager@vidalwannabe.github.io
 ```
 
 ## Gestures
