@@ -1,4 +1,3 @@
-<img src="logo.svg" alt="Logo" width="75 " height="75" align="right">
 
 # Touchpad Gestures Manager #
 
