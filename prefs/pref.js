@@ -79,6 +79,8 @@ function bindPrefsSettings(builder, settings) {
     bind_boolean_value('follow-natural-scroll', settings, builder);
     bind_boolean_value('default-overview-gesture-direction', settings, builder, Gio.SettingsBindFlags.INVERT_BOOLEAN);
     bind_boolean_value('smooth-overview-gesture', settings, builder);
+    display_in_log_scale('smooth-overview-gesture-speed', 'smooth-overview-gesture-speed_display-value', settings, builder);
+    settings.bind('smooth-overview-gesture', builder.get_object('smooth-overview-gesture-speed_row'), 'sensitive', Gio.SettingsBindFlags.GET);
     bind_boolean_value('invert-volume-gesture-direction', settings, builder);
     bind_boolean_value('invert-brightness-gesture-direction', settings, builder);
     bind_boolean_value('invert-media-gesture-direction', settings, builder);

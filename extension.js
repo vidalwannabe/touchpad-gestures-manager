@@ -30,6 +30,7 @@ export default class TouchpadGestureCustomization extends Extension {
             'touchpad-pinch-speed',
             'volume-control-speed',
             'brightness-control-speed',
+            'smooth-overview-gesture-speed',
         ];
     }
 
@@ -76,7 +77,7 @@ export default class TouchpadGestureCustomization extends Extension {
          */
         const verticalOverviewNavigationFingers = verticalSwipeToFingersMap.get(VerticalSwipeGestureType.OVERVIEW_NAVIGATION);
         const horizontalOverviewNavigationFingers = horizontalSwipeToFingersMap.get(HorizontalSwipeGestureType.OVERVIEW_NAVIGATION);
-        const overviewRoundTripGestureExtension = new OverviewRoundTripGestureExtension(this.settings.get_enum('overview-navigation-states'), this.settings.get_boolean('smooth-overview-gesture'));
+        const overviewRoundTripGestureExtension = new OverviewRoundTripGestureExtension(this.settings.get_enum('overview-navigation-states'), this.settings.get_boolean('smooth-overview-gesture'), this.settings.get_double('smooth-overview-gesture-speed'));
 
         // By default, disable overview navigation when user doesn't assign any gestures
         overviewRoundTripGestureExtension.setVerticalSwipeTracker([]);
