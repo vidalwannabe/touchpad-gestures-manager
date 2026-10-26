@@ -27,23 +27,23 @@
             <object class="AdwPreferencesGroup">
                 <!-- <property name="title">Customizations</property> -->
 
-                <!-- Follow natural swipe -->
+                <!-- Invert workspace gesture direction -->
                 <child>
                     <object class="AdwActionRow">
-                        <property name="title" translatable="yes">Follow natural swipe for workspace switching</property>
+                        <property name="title" translatable="yes">Invert workspace gesture direction</property>
                         <child>
                         <object class="GtkSwitch" id="follow-natural-scroll">
                             <property name="valign">center</property>
-                            <property name="active">True</property>
+                            <property name="active">False</property>
                         </object>
                         </child>
                     </object>
                 </child>
 
-                <!-- Revert direction of overview navigation gesture -->
+                <!-- Invert overview gesture direction -->
                 <child>
                     <object class="AdwActionRow">
-                        <property name="title" translatable="yes">Revert direction of overview navigation gesture</property>
+                        <property name="title" translatable="yes">Invert overview gesture direction</property>
                         <child>
                             <object class="GtkSwitch" id="default-overview-gesture-direction">
                                 <property name="valign">center</property>

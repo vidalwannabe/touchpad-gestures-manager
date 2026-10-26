@@ -37,7 +37,8 @@ function bind_combo_box(key, settings, builder) {
  * @param settings setting object of extension
  */
 function bindPrefsSettings(builder, settings) {
-    bind_boolean_value('follow-natural-scroll', settings, builder);
+    // On, the workspaces move against the natural swipe, the opposite of the default.
+    bind_boolean_value('follow-natural-scroll', settings, builder, Gio.SettingsBindFlags.INVERT_BOOLEAN);
     bind_boolean_value('default-overview-gesture-direction', settings, builder, Gio.SettingsBindFlags.INVERT_BOOLEAN);
     bind_boolean_value('invert-volume-gesture-direction', settings, builder);
     bind_boolean_value('invert-brightness-gesture-direction', settings, builder);
