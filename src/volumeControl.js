@@ -4,7 +4,7 @@ import Gio from 'gi://Gio';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as Volume from 'resource:///org/gnome/shell/ui/status/volume.js';
 import { createSwipeTracker } from './swipeTracker.js';
-import { ExtSettings, TouchpadConstants } from '../constants.js';
+import { ExtSettings } from '../constants.js';
 
 const VolumeIcons = [
     'audio-volume-muted-symbolic',
@@ -48,7 +48,7 @@ export class VolumeControlGestureExtension {
     }
 
     setVerticalSwipeTracker(nfingers) {
-        this._verticalSwipeTracker = createSwipeTracker(global.stage, nfingers, Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW, Clutter.Orientation.VERTICAL, !ExtSettings.INVERT_VOLUME_DIRECTION, TouchpadConstants.VOLUME_CONTROL_MULTIPLIER, { allowTouch: false });
+        this._verticalSwipeTracker = createSwipeTracker(global.stage, nfingers, Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW, Clutter.Orientation.VERTICAL, !ExtSettings.INVERT_VOLUME_DIRECTION, 1, { allowTouch: false });
         this._verticalConnectHandlers = [
             this._verticalSwipeTracker.connect('begin', this._gestureBegin.bind(this)),
             this._verticalSwipeTracker.connect('update', this._gestureUpdate.bind(this)),
@@ -57,7 +57,7 @@ export class VolumeControlGestureExtension {
     }
 
     setHorizontalSwipeTracker(nfingers) {
-        this._horizontalSwipeTracker = createSwipeTracker(global.stage, nfingers, Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW, Clutter.Orientation.HORIZONTAL, !ExtSettings.INVERT_VOLUME_DIRECTION, TouchpadConstants.VOLUME_CONTROL_MULTIPLIER, { allowTouch: false });
+        this._horizontalSwipeTracker = createSwipeTracker(global.stage, nfingers, Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW, Clutter.Orientation.HORIZONTAL, !ExtSettings.INVERT_VOLUME_DIRECTION, 1, { allowTouch: false });
         this._horizontalConnectHandlers = [
             this._horizontalSwipeTracker.connect('begin', this._gestureBegin.bind(this)),
             this._horizontalSwipeTracker.connect('update', this._gestureUpdate.bind(this)),

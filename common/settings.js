@@ -49,14 +49,3 @@ export var WorkspaceSwitchingState;
     WorkspaceSwitchingState[WorkspaceSwitchingState["DEFAULT"] = 0] = "DEFAULT";
     WorkspaceSwitchingState[WorkspaceSwitchingState["CYCLIC"] = 1] = "CYCLIC";
 })(WorkspaceSwitchingState || (WorkspaceSwitchingState = {}));
-
-export var ForwardBackKeyBinds;
-
-(function (ForwardBackKeyBinds) {
-    ForwardBackKeyBinds[ForwardBackKeyBinds["Default"] = 0] = "Default";
-    ForwardBackKeyBinds[ForwardBackKeyBinds["Forward/Backward"] = 1] = "Forward/Backward";
-    ForwardBackKeyBinds[ForwardBackKeyBinds["Page Up/Down"] = 2] = "Page Up/Down";
-    ForwardBackKeyBinds[ForwardBackKeyBinds["Right/Left"] = 3] = "Right/Left";
-    ForwardBackKeyBinds[ForwardBackKeyBinds["Audio Next/Prev"] = 4] = "Audio Next/Prev";
-    ForwardBackKeyBinds[ForwardBackKeyBinds["Tab Next/Prev"] = 5] = "Tab Next/Prev";
-})(ForwardBackKeyBinds || (ForwardBackKeyBinds = {}));

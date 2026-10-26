@@ -2,7 +2,6 @@ import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
 import Shell from 'gi://Shell';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
-import { TouchpadConstants } from '../../constants.js';
 
 const MIN_ANIMATION_DURATION = 100;
 const MAX_ANIMATION_DURATION = 400;
@@ -92,8 +91,7 @@ export const TouchpadPinchGesture = GObject.registerClass({
         this._checkAllowedGesture = params.checkAllowedGesture;
         this._stageCaptureEvent = global.stage.connect('captured-event::touchpad', this._handleEvent.bind(this));
         this._historyTracker = new EventHistoryTracker();
-        this.PINCH_MULTIPLIER =
-            TouchpadConstants.PINCH_MULTIPLIER * (params.pinchSpeed ?? 1.0);
+        this.PINCH_MULTIPLIER = params.pinchSpeed ?? 1.0;
     }
 
     _handleEvent(_actor, event) {

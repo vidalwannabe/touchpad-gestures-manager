@@ -5,20 +5,18 @@ import St from 'gi://St';
 import GObject from 'gi://GObject';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as Utils from 'resource:///org/gnome/shell/misc/util.js';
-import { ExtSettings } from '../constants.js';
 import { createSwipeTracker } from './swipeTracker.js';
 import { easeActor, easeAdjustment } from './utils/environment.js';
 import { getVirtualKeyboard } from './utils/keyboard.js';
 
+// GNOME's own, from its windowManager.js: the tile preview fades like GNOME's.
 const WINDOW_ANIMATION_TIME = 250;
-const UPDATED_WINDOW_ANIMATION_TIME = 150;
 const TRIGGER_THRESHOLD = 0.1;
 
 // define enum
 var GestureMaxUnMaxState;
 
 (function (GestureMaxUnMaxState) {
-    GestureMaxUnMaxState[GestureMaxUnMaxState["MINIMIZE"] = -1] = "MINIMIZE";
     GestureMaxUnMaxState[GestureMaxUnMaxState["UNMAXIMIZE"] = 0] = "UNMAXIMIZE";
     GestureMaxUnMaxState[GestureMaxUnMaxState["MAXIMIZE"] = 1] = "MAXIMIZE";
     GestureMaxUnMaxState[GestureMaxUnMaxState["FULLSCREEN"] = 2] = "FULLSCREEN";
@@ -64,7 +62,6 @@ const TilePreview = GObject.registerClass(class TilePreview extends St.Widget {
         this._normalBox = this.getNormalBox(window);
         this._leftSnapBox = this._maximizeBox.copy();
         this._rightSnapBox = this._maximizeBox.copy();
-        this._minimizeBox = this.getMinimizedBox(this._window, this._maximizeBox);
         this._leftSnapBox.width /= 2;
         this._rightSnapBox.width /= 2;
         this._rightSnapBox.x += this._rightSnapBox.width;
@@ -86,19 +83,7 @@ const TilePreview = GObject.registerClass(class TilePreview extends St.Widget {
             if (this._window) {
                 // maximize-unmaximize
                 if (this._direction === Clutter.Orientation.VERTICAL) {
-                    // Main.wm.skipNextEffect(this._window.get_compositor_private() as Meta.WindowActor);
-                    const stSettings = St.Settings.get();
-
-                    // speedup animations
-                    const prevSlowdown = stSettings.slow_down_factor;
-                    stSettings.slow_down_factor =
-                        UPDATED_WINDOW_ANIMATION_TIME /
-                            WINDOW_ANIMATION_TIME;
-
                     switch (state) {
-                        case GestureMaxUnMaxState.MINIMIZE:
-                            this._window.minimize();
-                            break;
                         case GestureMaxUnMaxState.UNMAXIMIZE:
                             if (this._window.is_fullscreen())
                                 this._window.unmake_fullscreen();
@@ -113,8 +98,6 @@ const TilePreview = GObject.registerClass(class TilePreview extends St.Widget {
                             this._window.make_fullscreen();
                             break;
                     }
-
-                    stSettings.slow_down_factor = prevSlowdown;
                 }
 
                 // snap-left,normal,snap-right
@@ -134,7 +117,6 @@ const TilePreview = GObject.registerClass(class TilePreview extends St.Widget {
             this._window = undefined;
             this._normalBox = undefined;
             this._maximizeBox = undefined;
-            this._minimizeBox = undefined;
             this._leftSnapBox = undefined;
             this._rightSnapBox = undefined;
             this._direction = Clutter.Orientation.VERTICAL;
@@ -152,12 +134,7 @@ const TilePreview = GObject.registerClass(class TilePreview extends St.Widget {
         let startBox, endBox;
 
         if (this._direction === Clutter.Orientation.VERTICAL) {
-            if (progress < GestureMaxUnMaxState.UNMAXIMIZE) {
-                startBox = this._minimizeBox;
-                endBox = this._normalBox;
-                progress -= GestureMaxUnMaxState.MINIMIZE;
-            }
-            else if (progress <= GestureMaxUnMaxState.MAXIMIZE) {
+            if (progress <= GestureMaxUnMaxState.MAXIMIZE) {
                 // no particular reason for equality here
                 startBox = this._normalBox;
                 endBox = this._maximizeBox;
@@ -206,7 +183,7 @@ const TilePreview = GObject.registerClass(class TilePreview extends St.Widget {
     easeOpacity(value, callback) {
         easeActor(this, {
             opacity: value,
-            duration: UPDATED_WINDOW_ANIMATION_TIME,
+            duration: WINDOW_ANIMATION_TIME,
             mode: Clutter.AnimationMode.EASE_OUT_QUAD,
             onStopped: () => {
                 if (callback)
@@ -217,16 +194,6 @@ const TilePreview = GObject.registerClass(class TilePreview extends St.Widget {
 
     get adjustment() {
         return this._adjustment;
-    }
-
-    getMinimizedBox(window, monitorWorkArea) {
-        const [has_icon, icon_geometry] = window.get_icon_geometry();
-        if (has_icon)
-            return icon_geometry;
-        const rect = monitorWorkArea.copy();
-        rect.width = 0;
-        rect.height = 0;
-        return rect;
     }
 
     getNormalBox(window) {
@@ -322,13 +289,12 @@ export class SnapWindowExtension {
             case GestureMaxUnMaxState.UNMAXIMIZE:
                 snapPoints.push(GestureTileState.RIGHT_TILE, GestureTileState.NORMAL, GestureTileState.LEFT_TILE);
 
-                // allow tiling gesture, when window is unmaximized and minimized gesture is not enabled
-                this._allowChangeDirection = !ExtSettings.ALLOW_MINIMIZE_WINDOW;
+                // allow tiling gesture, when window is unmaximized
+                this._allowChangeDirection = true;
                 break;
             case GestureMaxUnMaxState.MAXIMIZE:
                 snapPoints.push(GestureMaxUnMaxState.UNMAXIMIZE, GestureMaxUnMaxState.MAXIMIZE);
-                if (ExtSettings.ALLOW_FULLSCREEN_WINDOW &&
-                    !window.is_monitor_sized() &&
+                if (!window.is_monitor_sized() &&
                     !monitorArea.equal(window.get_buffer_rect()))
                     snapPoints.push(GestureMaxUnMaxState.FULLSCREEN);
                 break;

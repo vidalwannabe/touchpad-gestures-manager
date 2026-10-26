@@ -2,18 +2,6 @@ import Gtk from 'gi://Gtk';
 import Adw from 'gi://Adw';
 import Gio from 'gi://Gio';
 import Gdk from 'gi://Gdk';
-import { getAppKeybindingGesturePrefsPage } from './appGestures.js';
-
-/**
- * Bind value of setting to {@link Gtk.SpinButton}
- * @param key key of setting and id of {@link Gtk.SpinButton} object in builder
- * @param settings
- * @param builder
- */
-function bind_int_value(key, settings, builder) {
-    const button = builder.get_object(key);
-    settings.bind(key, button, 'value', Gio.SettingsBindFlags.DEFAULT);
-}
 
 /**
  * Bind value of setting to {@link Gtk.Switch}
@@ -44,46 +32,16 @@ function bind_combo_box(key, settings, builder) {
 }
 
 /**
- * Display value of `key` in log scale.
- * @param key key of setting and id of {@link Gtk.Scale} object in builder
- * @param label_key
- * @param settings
- * @param builder
- */
-function display_in_log_scale(key, label_key, settings, builder) {
-    const scale = builder.get_object(key);
-    const label = builder.get_object(label_key);
-
-    // display value in log scale
-    scale.connect('value-changed', () => {
-        const labelValue = Math.exp(scale.adjustment.value / Math.LOG2E).toFixed(2);
-        label.set_text(labelValue);
-        settings.set_double(key, parseFloat(labelValue));
-    });
-    const initialValue = Math.log2(settings.get_double(key));
-    scale.set_value(initialValue);
-}
-
-/**
  * Binds preference widgets and settings keys
  * @param builder builder object for preference widgets
  * @param settings setting object of extension
  */
 function bindPrefsSettings(builder, settings) {
-    display_in_log_scale('touchpad-speed-scale', 'touchpad-speed-scale_display-value', settings, builder);
-    display_in_log_scale('touchpad-pinch-speed', 'touchpad-pinch-speed_display-value', settings, builder);
-    display_in_log_scale('volume-control-speed', 'volume-control-speed_display-value', settings, builder);
-    display_in_log_scale('brightness-control-speed', 'brightness-control-speed_display-value', settings, builder);
-    bind_int_value('alttab-delay', settings, builder);
-    bind_int_value('hold-swipe-delay-duration', settings, builder);
     bind_boolean_value('follow-natural-scroll', settings, builder);
     bind_boolean_value('default-overview-gesture-direction', settings, builder, Gio.SettingsBindFlags.INVERT_BOOLEAN);
     bind_boolean_value('invert-volume-gesture-direction', settings, builder);
     bind_boolean_value('invert-brightness-gesture-direction', settings, builder);
     bind_boolean_value('invert-media-gesture-direction', settings, builder);
-    bind_boolean_value('enable-vertical-app-gesture', settings, builder);
-    bind_boolean_value('allow-minimize-window', settings, builder);
-    bind_boolean_value('allow-fullscreen-window', settings, builder);
     bind_boolean_value('alttab-all-workspaces', settings, builder);
     bind_combo_box('vertical-swipe-3-fingers-gesture', settings, builder);
     bind_combo_box('horizontal-swipe-3-fingers-gesture', settings, builder);
@@ -117,6 +75,7 @@ function loadCssProvider(styleManager, uiDir) {
  * @param uiDir
  */
 export function buildPrefsWidget(prefsWindow, settings, uiDir) {
+    prefsWindow.set_default_size(600, 590);
     prefsWindow.set_search_enabled(true);
     const styleManager = Adw.StyleManager.get_default();
     styleManager.connect('notify::dark', () => loadCssProvider(styleManager, uiDir));
@@ -130,10 +89,6 @@ export function buildPrefsWidget(prefsWindow, settings, uiDir) {
 
     // pinch gesture page
     prefsWindow.add(builder.get_object('gestures_page'));
-
-    // application specific gestures
-    const app_gesture_page = getAppKeybindingGesturePrefsPage(prefsWindow, settings, builder);
-    prefsWindow.add(app_gesture_page);
 
     // customize page
     prefsWindow.add(builder.get_object('customizations_page'));

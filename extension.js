@@ -5,7 +5,6 @@ import * as Constants from './constants.js';
 import { OverviewRoundTripGestureExtension } from './src/overviewRoundTrip.js';
 import { WorkspaceSwitchingExtension } from './src/workspaceSwitching.js';
 import AltTabGestureExtension from './src/altTab.js';
-import { ForwardBackGestureExtension, } from './src/forwardBack.js';
 import * as VKeyboard from './src/utils/keyboard.js';
 import { SnapWindowExtension } from './src/snapWindow.js';
 import { ShowDesktopExtension } from './src/pinchGestures/showDesktop.js';
@@ -24,13 +23,6 @@ export default class TouchpadGestureCustomization extends Extension {
         this._settingChangedId = 0;
         this._reloadWaitId = 0;
         this._extensions = [];
-        this._addReloadDelayFor = [
-            'touchpad-speed-scale',
-            'alttab-delay',
-            'touchpad-pinch-speed',
-            'volume-control-speed',
-            'brightness-control-speed',
-        ];
     }
 
     enable() {
@@ -52,10 +44,10 @@ export default class TouchpadGestureCustomization extends Extension {
         this._disable();
     }
 
-    reload(_settings, key) {
+    reload() {
         if (this._reloadWaitId !== 0)
             GLib.source_remove(this._reloadWaitId);
-        this._reloadWaitId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, this._addReloadDelayFor.includes(key) ? Constants.RELOAD_DELAY : 0, () => {
+        this._reloadWaitId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 0, () => {
             this._disable();
             this._enable();
             this._reloadWaitId = 0;
@@ -251,16 +243,6 @@ export default class TouchpadGestureCustomization extends Extension {
             this._extensions.push(mediaControlGestureExtension);
         }
 
-        /**
-         * App Gestures
-         */
-        if (this.settings.get_boolean('enable-forward-back-gesture')) {
-            const appForwardBackKeyBinds = this.settings
-                .get_value('forward-back-application-keyboard-shortcuts')
-                .deepUnpack();
-            this._extensions.push(new ForwardBackGestureExtension(appForwardBackKeyBinds, this.metadata.dir.get_uri(), this.settings.get_boolean('enable-vertical-app-gesture')));
-        }
-
         this._extensions.forEach(extension => extension.apply?.());
     }
 
@@ -317,10 +299,6 @@ export default class TouchpadGestureCustomization extends Extension {
 
     _initializeSettings() {
         if (this.settings) {
-            Constants.ExtSettings.ALLOW_MINIMIZE_WINDOW =
-                this.settings.get_boolean('allow-minimize-window');
-            Constants.ExtSettings.ALLOW_FULLSCREEN_WINDOW =
-                this.settings.get_boolean('allow-fullscreen-window');
             Constants.ExtSettings.ALTTAB_ALL_WORKSPACES =
                 this.settings.get_boolean('alttab-all-workspaces');
             Constants.ExtSettings.FOLLOW_NATURAL_SCROLL =
@@ -333,24 +311,6 @@ export default class TouchpadGestureCustomization extends Extension {
                 this.settings.get_boolean('invert-brightness-gesture-direction');
             Constants.ExtSettings.INVERT_MEDIA_DIRECTION =
                 this.settings.get_boolean('invert-media-gesture-direction');
-            Constants.ExtSettings.APP_GESTURES = this.settings.get_boolean('enable-forward-back-gesture');
-            Constants.TouchpadConstants.SWIPE_MULTIPLIER =
-                Constants.TouchpadConstants.DEFAULT_SWIPE_MULTIPLIER *
-                    this.settings.get_double('touchpad-speed-scale');
-            Constants.TouchpadConstants.PINCH_MULTIPLIER =
-                Constants.TouchpadConstants.DEFAULT_PINCH_MULTIPLIER *
-                    this.settings.get_double('touchpad-pinch-speed');
-            Constants.TouchpadConstants.VOLUME_CONTROL_MULTIPLIER =
-                Constants.TouchpadConstants.DEFAULT_VOLUME_CONTROL_MULTIPLIER *
-                    this.settings.get_double('volume-control-speed');
-            Constants.TouchpadConstants.BRIGHTNESS_CONTROL_MULTIPLIER =
-                Constants.TouchpadConstants
-                    .DEFAULT_BRIGHTNESS_CONTROL_MULTIPLIER *
-                    this.settings.get_double('brightness-control-speed');
-            Constants.AltTabConstants.DELAY_DURATION =
-                this.settings.get_int('alttab-delay');
-            Constants.TouchpadConstants.HOLD_SWIPE_DELAY_DURATION =
-                this.settings.get_int('hold-swipe-delay-duration');
         }
     }
 

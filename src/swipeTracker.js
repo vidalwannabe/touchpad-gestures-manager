@@ -50,26 +50,18 @@ export const TouchpadSwipeGesture = GObject.registerClass({
         this.enabled = true;
         this._state = TouchpadState.NONE;
         this._toggledDirection = false;
-        this._swipeGestureBeginTime = 0;
-        this._holdGestureBeginTime = 0;
-        this._holdGestureCancelTime = 0;
         this._nfingers = nfingers;
         this._allowedModes = allowedModes;
         this.orientation = orientation;
         this._checkAllowedGesture = checkAllowedGesture;
         this._followNaturalScroll = followNaturalScroll;
         this._stageCaptureEvent = global.stage.connect('captured-event::touchpad', this._handleEvent.bind(this));
-        this.SWIPE_MULTIPLIER =
-            TouchpadConstants.SWIPE_MULTIPLIER *
-                (typeof gestureSpeed !== 'number' ? 1.0 : gestureSpeed);
+        this.SWIPE_MULTIPLIER = typeof gestureSpeed !== 'number' ? 1.0 : gestureSpeed;
     }
 
     _resetState() {
         this._state = TouchpadState.NONE;
         this._toggledDirection = false;
-        this._swipeGestureBeginTime = 0;
-        this._holdGestureBeginTime = 0;
-        this._holdGestureCancelTime = 0;
     }
 
     _handleEvent(_actor, event) {
@@ -83,7 +75,6 @@ export const TouchpadSwipeGesture = GObject.registerClass({
         const gesturePhase = event.get_gesture_phase();
 
         if (gesturePhase === Clutter.TouchpadGesturePhase.BEGIN) {
-            this._swipeGestureBeginTime = event.get_time();
             this._state = TouchpadState.NONE;
             this._toggledDirection = false;
         }
@@ -189,29 +180,8 @@ export const TouchpadSwipeGesture = GObject.registerClass({
             return;
         }
 
-        switch (event.get_gesture_phase()) {
-            case Clutter.TouchpadGesturePhase.BEGIN:
-                this._holdGestureCancelTime = 0;
-                this._holdGestureBeginTime = event.get_time();
-                this.emit('hold', event.get_time());
-                break;
-            case Clutter.TouchpadGesturePhase.CANCEL:
-                this._holdGestureCancelTime = event.get_time();
-                break;
-            case Clutter.TouchpadGesturePhase.END:
-                this._holdGestureBeginTime = 0;
-                this._holdGestureCancelTime = 0;
-                break;
-        }
-    }
-
-    isItHoldAndSwipeGesture() {
-        if (this._holdGestureCancelTime === 0)
-            return false;
-        return (this._holdGestureCancelTime - this._holdGestureBeginTime >=
-            TouchpadConstants.HOLD_SWIPE_DELAY_DURATION &&
-            this._swipeGestureBeginTime - this._holdGestureCancelTime <=
-                Math.max(100, TouchpadConstants.HOLD_SWIPE_DELAY_DURATION));
+        if (event.get_gesture_phase() === Clutter.TouchpadGesturePhase.BEGIN)
+            this.emit('hold', event.get_time());
     }
 
     switchDirectionTo(direction) {

@@ -4,7 +4,7 @@ import Gio from 'gi://Gio';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import { loadInterfaceXML } from 'resource:///org/gnome/shell/misc/fileUtils.js';
 import { createSwipeTracker } from './swipeTracker.js';
-import { ExtSettings, TouchpadConstants } from '../constants.js';
+import { ExtSettings } from '../constants.js';
 
 const BrightnessProxy = Gio.DBusProxy.makeProxyWrapper(loadInterfaceXML('org.gnome.SettingsDaemon.Power.Screen'));
 export class BrightnessControlGestureExtension {
@@ -31,7 +31,7 @@ export class BrightnessControlGestureExtension {
     }
 
     setVerticalSwipeTracker(nfingers) {
-        this._verticalSwipeTracker = createSwipeTracker(global.stage, nfingers, Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW, Clutter.Orientation.VERTICAL, !ExtSettings.INVERT_BRIGHTNESS_DIRECTION, TouchpadConstants.BRIGHTNESS_CONTROL_MULTIPLIER * 100, { allowTouch: false });
+        this._verticalSwipeTracker = createSwipeTracker(global.stage, nfingers, Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW, Clutter.Orientation.VERTICAL, !ExtSettings.INVERT_BRIGHTNESS_DIRECTION, 100, { allowTouch: false });
         this._verticalConnectHandlers = [
             this._verticalSwipeTracker.connect('begin', this._gestureBegin.bind(this)),
             this._verticalSwipeTracker.connect('update', this._gestureUpdate.bind(this)),
@@ -40,7 +40,7 @@ export class BrightnessControlGestureExtension {
     }
 
     setHorizontalSwipeTracker(nfingers) {
-        this._horizontalSwipeTracker = createSwipeTracker(global.stage, nfingers, Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW, Clutter.Orientation.HORIZONTAL, !ExtSettings.INVERT_BRIGHTNESS_DIRECTION, TouchpadConstants.BRIGHTNESS_CONTROL_MULTIPLIER * 100, { allowTouch: false });
+        this._horizontalSwipeTracker = createSwipeTracker(global.stage, nfingers, Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW, Clutter.Orientation.HORIZONTAL, !ExtSettings.INVERT_BRIGHTNESS_DIRECTION, 100, { allowTouch: false });
         this._horizontalConnectHandlers = [
             this._horizontalSwipeTracker.connect('begin', this._gestureBegin.bind(this)),
             this._horizontalSwipeTracker.connect('update', this._gestureUpdate.bind(this)),

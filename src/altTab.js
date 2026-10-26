@@ -82,16 +82,12 @@ export default class AltTabGestureExtension {
 
     _checkAllowedGestureforVerticalSwipe() {
         return (this._extState <= AltTabExtState.DEFAULT &&
-            Main.actionMode === Shell.ActionMode.NORMAL &&
-            !(ExtSettings.APP_GESTURES &&
-                this._verticalTouchpadSwipeTracker?.isItHoldAndSwipeGesture()));
+            Main.actionMode === Shell.ActionMode.NORMAL);
     }
 
     _checkAllowedGestureforHorizontalSwipe() {
         return (this._extState <= AltTabExtState.DEFAULT &&
-            Main.actionMode === Shell.ActionMode.NORMAL &&
-            !(ExtSettings.APP_GESTURES &&
-                this._horizontalTouchpadSwipeTracker?.isItHoldAndSwipeGesture()));
+            Main.actionMode === Shell.ActionMode.NORMAL);
     }
 
     apply() {
