@@ -76,7 +76,7 @@ export default class TouchpadGestureCustomization extends Extension {
          */
         const verticalOverviewNavigationFingers = verticalSwipeToFingersMap.get(VerticalSwipeGestureType.OVERVIEW_NAVIGATION);
         const horizontalOverviewNavigationFingers = horizontalSwipeToFingersMap.get(HorizontalSwipeGestureType.OVERVIEW_NAVIGATION);
-        const overviewRoundTripGestureExtension = new OverviewRoundTripGestureExtension(this.settings.get_enum('overview-navigation-states'));
+        const overviewRoundTripGestureExtension = new OverviewRoundTripGestureExtension(this.settings.get_enum('overview-navigation-states'), this.settings.get_boolean('smooth-overview-gesture'));
 
         // By default, disable overview navigation when user doesn't assign any gestures
         overviewRoundTripGestureExtension.setVerticalSwipeTracker([]);

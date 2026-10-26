@@ -190,6 +190,20 @@
                     </object>
                 </child>
 
+                <!-- Smooth overview navigation gesture -->
+                <child>
+                    <object class="AdwActionRow">
+                        <property name="title" translatable="yes">Smooth overview navigation gesture</property>
+                        <property name="subtitle" translatable="yes">The overview follows the fingers smoothly and eases out steadily when they lift</property>
+                        <child>
+                            <object class="GtkSwitch" id="smooth-overview-gesture">
+                                <property name="valign">center</property>
+                                <property name="active">True</property>
+                            </object>
+                        </child>
+                    </object>
+                </child>
+
                 <!-- Revert direction of overview navigation gesture -->
                 <child>
                     <object class="AdwActionRow">

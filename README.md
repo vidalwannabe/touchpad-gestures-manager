@@ -42,6 +42,8 @@ After editing files in `extension/`, run `make install` again and log out/in.
 | Brightness Control       | Increase/decrease system brightness          | 3/4/both | Vertical/Horizontal |
 | Media Control            | Play next/previous media, hold to play/pause | 3/4/both | Vertical/Horizontal |
 
+With **Smooth overview navigation gesture** (on by default, in Customizations), the overview follows the fingers smoothly on every frame instead of jumping with each touchpad event, eases out steadily when they lift (350 to 450 ms per overview state, instead of as short as 100 ms), needs a longer swipe for each state (1.5x), and goes round the cyclic navigation at the same pace as the rest. Based on what [Kiwi is not Apple](https://github.com/kem-a/kiwi-kemma) does for GNOME's own overview swipe.
+
 | Pinch Gesture Actions   | Description                                     | Fingers |
 | :---------------------- | :---------------------------------------------- | :------ |
 | Show Desktop (\*)       | Hide all application (i.e. windows), pinch out  | 3/4     |

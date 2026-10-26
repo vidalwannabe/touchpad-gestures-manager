@@ -39,7 +39,7 @@ export const TouchpadSwipeGesture = GObject.registerClass({
     },
 }, class TouchpadSwipeGesture extends GObject.Object {
 
-    constructor(nfingers, allowedModes, orientation, followNaturalScroll = true, checkAllowedGesture, gestureSpeed = 1.0) {
+    constructor(nfingers, allowedModes, orientation, followNaturalScroll = true, checkAllowedGesture, gestureSpeed = 1.0, distanceScale = 1.0) {
         super();
         this._cumulativeX = 0;
         this._cumulativeY = 0;
@@ -62,6 +62,9 @@ export const TouchpadSwipeGesture = GObject.registerClass({
         this.SWIPE_MULTIPLIER =
             TouchpadConstants.SWIPE_MULTIPLIER *
                 (typeof gestureSpeed !== 'number' ? 1.0 : gestureSpeed);
+        // How much farther the fingers go for the same progress: unlike the gesture speed,
+        // it leaves the distance that starts a gesture as it is.
+        this._distanceScale = distanceScale;
     }
 
     _resetState() {
@@ -161,9 +164,9 @@ export const TouchpadSwipeGesture = GObject.registerClass({
         const vertical = this.orientation === Clutter.Orientation.VERTICAL;
         let delta = (vertical !== this._toggledDirection ? dy : dx) *
             this.SWIPE_MULTIPLIER;
-        const distance = vertical
+        const distance = (vertical
             ? this.TOUCHPAD_BASE_HEIGHT
-            : this.TOUCHPAD_BASE_WIDTH;
+            : this.TOUCHPAD_BASE_WIDTH) * this._distanceScale;
 
         switch (gesturePhase) {
             case Clutter.TouchpadGesturePhase.BEGIN:
@@ -245,6 +248,8 @@ export function createSwipeTracker(actor, nfingers, allowedModes, orientation, f
     params.allowScroll = params.allowScroll ?? false;
     const allowTouch = params.allowTouch ?? true;
     delete params.allowTouch;
+    const distanceScale = params.distanceScale ?? 1;
+    delete params.distanceScale;
 
     // create swipeTracker
     const swipeTracker = new SwipeTracker(actor, orientation, allowedModes, params);
@@ -262,7 +267,7 @@ export function createSwipeTracker(actor, nfingers, allowedModes, orientation, f
     }
 
     // add touchpadBindings to tracker
-    swipeTracker._touchpadGesture = new TouchpadSwipeGesture(nfingers, swipeTracker._allowedModes, swipeTracker.orientation, followNaturalScroll, undefined, gestureSpeed);
+    swipeTracker._touchpadGesture = new TouchpadSwipeGesture(nfingers, swipeTracker._allowedModes, swipeTracker.orientation, followNaturalScroll, undefined, gestureSpeed, distanceScale);
     swipeTracker._touchpadGesture.connect('begin', swipeTracker._beginGesture.bind(swipeTracker));
     swipeTracker._touchpadGesture.connect('update', swipeTracker._updateGesture.bind(swipeTracker));
     swipeTracker._touchpadGesture.connect('end', swipeTracker._endTouchpadGesture.bind(swipeTracker));
