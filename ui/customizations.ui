@@ -204,43 +204,6 @@
                     </object>
                 </child>
 
-                <!-- Smooth overview navigation gesture speed -->
-                <child>
-                    <object class="AdwActionRow" id="smooth-overview-gesture-speed_row">
-                        <property name="title" translatable="yes">Smooth overview gesture speed</property>
-                        <child>
-                            <object class="GtkScale" id="smooth-overview-gesture-speed">
-                                <property name="width-request">100</property>
-                                <property name="hexpand">true</property>
-                                <property name="draw-value">no</property>
-                                <property name="adjustment">
-                                    <object class="GtkAdjustment">
-                                        <property name="lower">-2</property>
-                                        <property name="upper">2</property>
-                                        <property name="step-increment">0.01</property>
-                                    </object>
-                                </property>
-                                <marks>
-                                    <mark value="-1" position="bottom"></mark>
-                                    <mark value="0" position="bottom"></mark>
-                                    <mark value="1" position="bottom"></mark>
-                                </marks>
-                            </object>
-                        </child>
-
-                        <child>
-                            <object class="GtkEditableLabel" id="smooth-overview-gesture-speed_display-value">
-                                <property name="valign">center</property>
-                                <property name="max_width_chars">5</property>
-                                <property name="editable">False</property>
-                                <property name="can-focus">False</property>
-                                <property name="text">1.50</property>
-                            </object>
-                        </child>
-
-                    </object>
-                </child>
-
                 <!-- Revert direction of overview navigation gesture -->
                 <child>
                     <object class="AdwActionRow">

@@ -5,8 +5,7 @@ import { createSwipeTracker } from './swipeTracker.js';
 import { OverviewNavigationState } from '../common/settings.js';
 import { ExtSettings, OverviewControlsState } from '../constants.js';
 
-// Smooth overview gesture, at speed 1 (the speed setting divides them): the fingers go this
-// much farther than GNOME's for each overview state...
+// Smooth overview gesture: the fingers go this much farther for each overview state...
 const SMOOTH_DISTANCE_SCALE = 1.5;
 // ...the overview eases toward the fingers' position on each frame, with this time constant...
 const SMOOTH_FOLLOW_MS = 50;
@@ -29,12 +28,8 @@ var ExtensionState;
 
 export class OverviewRoundTripGestureExtension {
 
-    constructor(navigationStates, smooth = false, speed = 1) {
+    constructor(navigationStates, smooth = false) {
         this._smooth = smooth;
-        this._distanceScale = SMOOTH_DISTANCE_SCALE / speed;
-        this._followMs = SMOOTH_FOLLOW_MS / speed;
-        this._releaseFastestMs = SMOOTH_RELEASE_FASTEST_MS / speed;
-        this._releaseSlowestMs = SMOOTH_RELEASE_SLOWEST_MS / speed;
         this._progress = 0;
         this._extensionState = ExtensionState.DEFAULT;
         this._shownEventId = 0;
@@ -97,7 +92,7 @@ export class OverviewRoundTripGestureExtension {
     }
 
     _trackerParams() {
-        return this._smooth ? { distanceScale: this._distanceScale } : undefined;
+        return this._smooth ? { distanceScale: SMOOTH_DISTANCE_SCALE } : undefined;
     }
 
     apply() {
@@ -176,7 +171,7 @@ export class OverviewRoundTripGestureExtension {
             timeline.stop();
             return;
         }
-        this._followStep = diff * (1 - Math.exp(-timeline.get_delta() / this._followMs));
+        this._followStep = diff * (1 - Math.exp(-timeline.get_delta() / SMOOTH_FOLLOW_MS));
         Main.overview._gestureUpdate(this._followTracker, current + this._followStep);
     }
 
@@ -213,8 +208,8 @@ export class OverviewRoundTripGestureExtension {
         if (distance > 0.001) {
             // GNOME's release time follows the fingers' speed down to 100 ms: keep its pace
             // in range, so a quick flick doesn't cut the animation short.
-            duration = Math.max(this._releaseFastestMs,
-                Math.clamp(duration, distance * this._releaseFastestMs, distance * this._releaseSlowestMs));
+            duration = Math.max(SMOOTH_RELEASE_FASTEST_MS,
+                Math.clamp(duration, distance * SMOOTH_RELEASE_FASTEST_MS, distance * SMOOTH_RELEASE_SLOWEST_MS));
         }
         Main.overview._gestureEnd(tracker, duration, endProgress);
 
