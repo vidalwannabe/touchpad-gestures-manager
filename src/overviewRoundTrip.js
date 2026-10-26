@@ -5,19 +5,6 @@ import { createSwipeTracker } from './swipeTracker.js';
 import { OverviewNavigationState } from '../common/settings.js';
 import { ExtSettings, OverviewControlsState } from '../constants.js';
 
-// Smooth overview gesture: the fingers go this much farther for each overview state...
-const SMOOTH_DISTANCE_SCALE = 1.5;
-// ...the overview eases toward the fingers' position on each frame, with this time constant...
-const SMOOTH_FOLLOW_MS = 50;
-// ...and once the fingers lift, it takes between these times to travel one overview state,
-// and never less than the shortest.
-const SMOOTH_RELEASE_FASTEST_MS = 350;
-const SMOOTH_RELEASE_SLOWEST_MS = 450;
-// In the cyclic navigation, going from the desktop to the app grid backwards is two overview
-// states: with the smooth gesture its snap points are this far, so it moves at the usual pace.
-const SMOOTH_APP_GRID_P = OverviewControlsState.APP_GRID_P * 2;
-const SMOOTH_HIDDEN_N = OverviewControlsState.APP_GRID + 2 * (OverviewControlsState.HIDDEN_N - OverviewControlsState.APP_GRID);
-
 var ExtensionState;
 
 (function (ExtensionState) {
@@ -28,8 +15,7 @@ var ExtensionState;
 
 export class OverviewRoundTripGestureExtension {
 
-    constructor(navigationStates, smooth = false) {
-        this._smooth = smooth;
+    constructor(navigationStates) {
         this._progress = 0;
         this._extensionState = ExtensionState.DEFAULT;
         this._shownEventId = 0;
@@ -40,13 +26,6 @@ export class OverviewRoundTripGestureExtension {
         this._oldGetStateTransitionParams =
             this._stateAdjustment.getStateTransitionParams;
         this._progress = 0;
-
-        if (this._smooth) {
-            this._followTarget = 0;
-            this._followStep = 0;
-            this._followTimeline = new Clutter.Timeline({ actor: this._overviewControls, duration: 1000, repeat_count: -1 });
-            this._followTimeline.connect('new-frame', this._followFrame.bind(this));
-        }
     }
 
     _getStateTransitionParams() {
@@ -72,7 +51,7 @@ export class OverviewRoundTripGestureExtension {
     setVerticalSwipeTracker(nfingers) {
         this._verticalConnectors?.forEach(connector => this._verticalSwipeTracker?.disconnect(connector));
         this._verticalSwipeTracker?.destroy();
-        this._verticalSwipeTracker = createSwipeTracker(global.stage, nfingers, Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW, Clutter.Orientation.VERTICAL, ExtSettings.DEFAULT_OVERVIEW_GESTURE_DIRECTION, 1, this._trackerParams());
+        this._verticalSwipeTracker = createSwipeTracker(global.stage, nfingers, Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW, Clutter.Orientation.VERTICAL, ExtSettings.DEFAULT_OVERVIEW_GESTURE_DIRECTION);
         this._verticalConnectors = [
             this._verticalSwipeTracker.connect('begin', this._gestureBegin.bind(this)),
             this._verticalSwipeTracker.connect('update', this._gestureUpdate.bind(this)),
@@ -83,16 +62,12 @@ export class OverviewRoundTripGestureExtension {
     setHorizontalSwipeTracker(nfingers) {
         this._horizontalConnectors?.forEach(connector => this._horizontalSwipeTracker?.disconnect(connector));
         this._horizontalSwipeTracker?.destroy();
-        this._horizontalSwipeTracker = createSwipeTracker(global.stage, nfingers, Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW, Clutter.Orientation.HORIZONTAL, ExtSettings.DEFAULT_OVERVIEW_GESTURE_DIRECTION, 1, this._trackerParams());
+        this._horizontalSwipeTracker = createSwipeTracker(global.stage, nfingers, Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW, Clutter.Orientation.HORIZONTAL, ExtSettings.DEFAULT_OVERVIEW_GESTURE_DIRECTION);
         this._horizontalConnectors = [
             this._horizontalSwipeTracker.connect('begin', this._gestureBegin.bind(this)),
             this._horizontalSwipeTracker.connect('update', this._gestureUpdate.bind(this)),
             this._horizontalSwipeTracker.connect('end', this._gestureEnd.bind(this)),
         ];
-    }
-
-    _trackerParams() {
-        return this._smooth ? { distanceScale: SMOOTH_DISTANCE_SCALE } : undefined;
     }
 
     apply() {
@@ -110,8 +85,6 @@ export class OverviewRoundTripGestureExtension {
     }
 
     destroy() {
-        this._followTimeline?.stop();
-        this._followTimeline = undefined;
         this._verticalConnectors?.forEach(connector => this._verticalSwipeTracker?.disconnect(connector));
         this._verticalSwipeTracker?.destroy();
         this._verticalConnectors = undefined;
@@ -136,9 +109,6 @@ export class OverviewRoundTripGestureExtension {
         Main.overview._gestureBegin(_tracker);
         this._progress = this._stateAdjustment.value;
         this._extensionState = ExtensionState.DEFAULT;
-        this._followTracker = tracker;
-        this._followTarget = this._stateAdjustment.value;
-        this._followStep = 0;
     }
 
     _gestureUpdate(tracker, progress) {
@@ -150,29 +120,7 @@ export class OverviewRoundTripGestureExtension {
         this._progress = progress;
 
         // log(`update: progress=${progress}, overview progress=${this._getOverviewProgressValue(progress)}`);
-        if (!this._smooth) {
-            Main.overview._gestureUpdate(tracker, this._getOverviewProgressValue(progress));
-            return;
-        }
-
-        // The touchpad's events don't come with the frames: the fingers' position is only the
-        // target, which the overview eases toward on each frame.
-        this._followTarget = this._getOverviewProgressValue(progress);
-        if (!this._followTimeline.is_playing())
-            this._followTimeline.start();
-    }
-
-    _followFrame(timeline) {
-        const current = this._stateAdjustment.value;
-        const diff = this._followTarget - current;
-        if (Math.abs(diff) < 0.001) {
-            this._followStep = 0;
-            Main.overview._gestureUpdate(this._followTracker, this._followTarget);
-            timeline.stop();
-            return;
-        }
-        this._followStep = diff * (1 - Math.exp(-timeline.get_delta() / SMOOTH_FOLLOW_MS));
-        Main.overview._gestureUpdate(this._followTracker, current + this._followStep);
+        Main.overview._gestureUpdate(tracker, this._getOverviewProgressValue(progress));
     }
 
     _gestureEnd(tracker, duration, endProgress) {
@@ -197,41 +145,10 @@ export class OverviewRoundTripGestureExtension {
 
         // log(`end: progress=${this._progress}, endProgress=${endProgress}, \
         //     overview progress=${this._getOverviewProgressValue(endProgress)}`)
-        if (!this._smooth) {
-            Main.overview._gestureEnd(tracker, duration, endProgress);
-            return;
-        }
-
-        this._followTimeline.stop();
-        const remaining = endProgress - this._stateAdjustment.value;
-        const distance = Math.abs(remaining);
-        if (distance > 0.001) {
-            // GNOME's release time follows the fingers' speed down to 100 ms: keep its pace
-            // in range, so a quick flick doesn't cut the animation short.
-            duration = Math.max(SMOOTH_RELEASE_FASTEST_MS,
-                Math.clamp(duration, distance * SMOOTH_RELEASE_FASTEST_MS, distance * SMOOTH_RELEASE_SLOWEST_MS));
-        }
         Main.overview._gestureEnd(tracker, duration, endProgress);
-
-        // GNOME's EASE_OUT_CUBIC starts at three times its average speed. Carrying on the
-        // fingers' motion gets a gentler ease out; going back, or from fingers at rest, starts
-        // and ends softly.
-        const mode = this._followStep * remaining > 0
-            ? Clutter.AnimationMode.EASE_OUT_QUAD
-            : Clutter.AnimationMode.EASE_IN_OUT_QUAD;
-        this._stateAdjustment.get_transition('value')?.set_progress_mode(mode);
-        this._followStep = 0;
     }
 
     _getOverviewProgressValue(progress) {
-        if (this._smooth) {
-            if (progress < OverviewControlsState.HIDDEN)
-                return Math.min(OverviewControlsState.APP_GRID, OverviewControlsState.HIDDEN - progress);
-            if (progress > OverviewControlsState.APP_GRID)
-                return Math.min(OverviewControlsState.APP_GRID, SMOOTH_HIDDEN_N - progress);
-            return progress;
-        }
-
         if (progress < OverviewControlsState.HIDDEN) {
             return Math.min(OverviewControlsState.APP_GRID, 2 * Math.abs(OverviewControlsState.HIDDEN - progress));
         }
@@ -246,11 +163,11 @@ export class OverviewRoundTripGestureExtension {
         switch (this._navigationStates) {
             case OverviewNavigationState.CYCLIC:
                 return [
-                    this._smooth ? SMOOTH_APP_GRID_P : OverviewControlsState.APP_GRID_P,
+                    OverviewControlsState.APP_GRID_P,
                     OverviewControlsState.HIDDEN,
                     OverviewControlsState.WINDOW_PICKER,
                     OverviewControlsState.APP_GRID,
-                    this._smooth ? SMOOTH_HIDDEN_N : OverviewControlsState.HIDDEN_N,
+                    OverviewControlsState.HIDDEN_N,
                 ];
             case OverviewNavigationState.GNOME:
                 return [

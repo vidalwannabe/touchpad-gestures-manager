@@ -78,7 +78,6 @@ function bindPrefsSettings(builder, settings) {
     bind_int_value('hold-swipe-delay-duration', settings, builder);
     bind_boolean_value('follow-natural-scroll', settings, builder);
     bind_boolean_value('default-overview-gesture-direction', settings, builder, Gio.SettingsBindFlags.INVERT_BOOLEAN);
-    bind_boolean_value('smooth-overview-gesture', settings, builder);
     bind_boolean_value('invert-volume-gesture-direction', settings, builder);
     bind_boolean_value('invert-brightness-gesture-direction', settings, builder);
     bind_boolean_value('invert-media-gesture-direction', settings, builder);

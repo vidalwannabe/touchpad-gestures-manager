@@ -73,10 +73,6 @@
       <default>true</default>
       <description>Whether to follow natural scroll for workspace switching</description>
     </key>
-    <key name='smooth-overview-gesture' type='b'>
-      <default>true</default>
-      <description>Smooth overview navigation gesture: the overview follows the fingers smoothly, eases out steadily when they lift, needs a longer swipe for each state, and goes round the cyclic navigation at the usual pace</description>
-    </key>
     <key name='default-overview-gesture-direction' type='b'>
       <default>true</default>
       <description>Default direction for overview navigation</description>
