@@ -208,19 +208,6 @@ export class OverviewRoundTripGestureExtension {
         }
 
         this._followTimeline.stop();
-        // GNOME opens the overview with the first update that moves it. The frames may not have
-        // applied the fingers' last position yet: apply it now, so a quick swipe still opens.
-        if (!Main.overview._shown && this._followTarget !== OverviewControlsState.HIDDEN)
-            Main.overview._gestureUpdate(tracker, this._followTarget);
-        if (!Main.overview._shown) {
-            // The fingers never moved the overview: undo the gesture's start, as GNOME's end
-            // would, instead of ending the closing of an overview that never opened.
-            this._overviewControls.prepareToLeaveOverview();
-            this._stateAdjustment.gestureInProgress = false;
-            this._followStep = 0;
-            return;
-        }
-
         const remaining = endProgress - this._stateAdjustment.value;
         const distance = Math.abs(remaining);
         if (distance > 0.001) {
