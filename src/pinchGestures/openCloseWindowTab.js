@@ -1,16 +1,13 @@
 import Clutter from 'gi://Clutter';
+import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
-import St from 'gi://St';
-import * as Main from 'resource:///org/gnome/shell/ui/main.js';
-import * as Util from 'resource:///org/gnome/shell/misc/util.js';
 import { PinchGestureType } from '../../common/settings.js';
-import { WIDGET_SHOWING_DURATION } from '../../constants.js';
 import { TouchpadPinchGesture } from './pinchTracker.js';
-import { easeActor } from '../utils/environment.js';
 import { getVirtualKeyboard } from '../utils/keyboard.js';
 
-const END_OPACITY = 0;
 const PINCH_THRESHOLD = 0.02;
+// pinch progress at which the action fires, without waiting for the fingers to lift
+const TRIGGER_THRESHOLD = 0.25; // fingers at half (or double) their starting distance
 var OpenCloseWindowTabGestureState;
 
 (function (OpenCloseWindowTabGestureState) {
@@ -19,29 +16,41 @@ var OpenCloseWindowTabGestureState;
     OpenCloseWindowTabGestureState[OpenCloseWindowTabGestureState["PINCH_OUT"] = 1] = "PINCH_OUT";
 })(OpenCloseWindowTabGestureState || (OpenCloseWindowTabGestureState = {}));
 
-const PINCH_IN_ANIMATION = {
-    style: 'gie-close-window-preview',
-    start: 1,
-    end: 0.5,
-};
-const PINCH_OUT_ANIMATION = {
-    style: 'gie-open-window-preview',
-    start: 0.5,
-    end: 1,
-};
+const PINCH_IN_ANIMATION = 'pinch-in';
+const PINCH_OUT_ANIMATION = 'pinch-out';
+const HOVERABLE_WINDOW_TYPES = [
+    Meta.WindowType.NORMAL,
+    Meta.WindowType.DIALOG,
+    Meta.WindowType.MODAL_DIALOG,
+    Meta.WindowType.UTILITY,
+];
+
+// topmost visible window under the mouse pointer on the active workspace
+function getWindowUnderPointer() {
+    const [x, y] = global.get_pointer();
+    const workspace = global.workspace_manager.get_active_workspace();
+    return global.get_window_actors()
+        .map(actor => actor.get_meta_window())
+        .reverse()
+        .find(win => {
+            if (!win || win.minimized || !win.showing_on_its_workspace())
+                return false;
+            if (!HOVERABLE_WINDOW_TYPES.includes(win.get_window_type()))
+                return false;
+            if (!win.is_on_all_workspaces() && win.get_workspace() !== workspace)
+                return false;
+            const rect = win.get_frame_rect();
+            return x >= rect.x && x < rect.x + rect.width &&
+                y >= rect.y && y < rect.y + rect.height;
+        });
+}
+
 export class OpenCloseWindowTabExtension {
 
     constructor(nfingers, actionType) {
         this._activePinchAnimation = null;
         this._actionType = actionType;
         this._keyboard = getVirtualKeyboard();
-        this._preview = new St.Widget({
-            reactive: false,
-            style_class: 'gie-close-window-preview',
-            visible: false,
-        });
-        this._preview.set_pivot_point(0.5, 0.5);
-        Main.layoutManager.uiGroup.add_child(this._preview);
         this._pinchTracker = new TouchpadPinchGesture({
             nfingers: nfingers,
             allowedModes: Shell.ActionMode.NORMAL,
@@ -54,17 +63,15 @@ export class OpenCloseWindowTabExtension {
 
     destroy() {
         this._pinchTracker.destroy();
-        this._preview.destroy();
     }
 
     gestureBegin(tracker) {
         this._activePinchAnimation = null;
-
-        // if we are currently in middle of animations, ignore this event
-        if (this._focusWindow)
-            return;
-        this._focusWindow =
-            global.display.get_focus_window();
+        this._actionTriggered = false;
+        // window gestures act on the window under the pointer, tab gestures on the focused one
+        this._focusWindow = this._actionType === PinchGestureType.OPEN_CLOSE_WINDOW
+            ? getWindowUnderPointer()
+            : global.display.get_focus_window();
         if (!this._focusWindow)
             return;
         tracker.confirmPinch(0, [
@@ -72,58 +79,33 @@ export class OpenCloseWindowTabExtension {
             OpenCloseWindowTabGestureState.DEFAULT,
             OpenCloseWindowTabGestureState.PINCH_OUT,
         ], OpenCloseWindowTabGestureState.DEFAULT);
-        const frame = this._focusWindow.get_frame_rect();
-        this._preview.set_position(frame.x, frame.y);
-        this._preview.set_size(frame.width, frame.height);
     }
 
     gestureUpdate(_tracker, progress) {
+        // lock the pinch direction once it passes the threshold
         progress = OpenCloseWindowTabGestureState.DEFAULT - progress;
-        let startAnimation = false;
+        if (this._activePinchAnimation == null && Math.abs(progress) > PINCH_THRESHOLD)
+            this._activePinchAnimation = progress > 0 ? PINCH_IN_ANIMATION : PINCH_OUT_ANIMATION;
 
-        if (this._activePinchAnimation == null) {
-            if (Math.abs(progress) > PINCH_THRESHOLD) {
-                this._activePinchAnimation =
-                    progress > 0 ? PINCH_IN_ANIMATION : PINCH_OUT_ANIMATION;
-                this._preview.set_style_class_name(this._activePinchAnimation.style);
-                startAnimation = true;
-            }
-            else {
-                return;
-            }
+        if (this._actionTriggered || this._activePinchAnimation == null)
+            return;
+        if (this._activePinchAnimation == PINCH_IN_ANIMATION && progress >= TRIGGER_THRESHOLD) {
+            this._actionTriggered = true;
+            this._invokeGestureCompleteAction(OpenCloseWindowTabGestureState.PINCH_IN);
         }
-
-        if (this._activePinchAnimation == PINCH_OUT_ANIMATION) {
-            progress = -progress;
-        }
-
-        const scale = Util.lerp(this._activePinchAnimation.start, this._activePinchAnimation.end, progress);
-        this._preview.set_scale(scale, scale);
-        this._preview.opacity = Util.lerp(255, END_OPACITY, progress);
-
-        if (startAnimation) {
-            // animate showing widget
-            this._preview.show();
-            easeActor(this._preview, {
-                opacity: 255,
-                mode: Clutter.AnimationMode.EASE_OUT_QUAD,
-                duration: WIDGET_SHOWING_DURATION,
-            });
+        else if (this._activePinchAnimation == PINCH_OUT_ANIMATION && progress <= -TRIGGER_THRESHOLD) {
+            this._actionTriggered = true;
+            this._invokeGestureCompleteAction(OpenCloseWindowTabGestureState.PINCH_OUT);
         }
     }
 
-    gestureEnd(_tracker, duration, progress) {
-        switch (progress) {
-            case OpenCloseWindowTabGestureState.DEFAULT:
-                this._animatePreview(false, duration);
-                break;
-            case OpenCloseWindowTabGestureState.PINCH_IN:
-                this._animatePreview(this._activePinchAnimation == PINCH_IN_ANIMATION, duration, this._invokeGestureCompleteAction.bind(this, progress));
-                break;
-            case OpenCloseWindowTabGestureState.PINCH_OUT:
-                this._animatePreview(this._activePinchAnimation == PINCH_OUT_ANIMATION, duration, this._invokeGestureCompleteAction.bind(this, progress));
-                break;
-        }
+    gestureEnd(_tracker, _duration, progress) {
+        // a fast flick can end before reaching TRIGGER_THRESHOLD
+        if (!this._actionTriggered && progress != OpenCloseWindowTabGestureState.DEFAULT)
+            this._invokeGestureCompleteAction(progress);
+        this._actionTriggered = false;
+        this._activePinchAnimation = null;
+        this._focusWindow = undefined;
     }
 
     _invokeGestureCompleteAction(progress) {
@@ -163,32 +145,6 @@ export class OpenCloseWindowTabExtension {
                     ]);
                 }
         }
-    }
-
-    _animatePreview(gestureCompleted, duration, callback) {
-        easeActor(this._preview, {
-            opacity: gestureCompleted ? END_OPACITY : 255,
-            scaleX: gestureCompleted
-                ? this._activePinchAnimation?.end
-                : this._activePinchAnimation?.start,
-            scaleY: gestureCompleted
-                ? this._activePinchAnimation?.end
-                : this._activePinchAnimation?.start,
-            duration,
-            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
-            onStopped: () => {
-                if (callback)
-                    callback();
-                this._gestureAnimationDone();
-            },
-        });
-    }
-
-    _gestureAnimationDone() {
-        this._preview.hide();
-        this._preview.opacity = 0;
-        this._preview.set_scale(1, 1);
-        this._focusWindow = undefined;
     }
 
 }

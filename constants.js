@@ -29,4 +29,3 @@ export const ExtSettings = {
     INVERT_BRIGHTNESS_DIRECTION: false,
     INVERT_MEDIA_DIRECTION: false,
 };
-export const WIDGET_SHOWING_DURATION = 100; // animation duration for showing widget
